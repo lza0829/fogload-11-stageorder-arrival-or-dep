@@ -1,0 +1,13 @@
+{
+  "nn": "11",
+  "stem": "11-stageorder-arrival-or-dep",
+  "arms": [
+    "stage_by_arrival",
+    "stage_by_depend"
+  ],
+  "labels": {
+    "stage_by_arrival": "到达序拼",
+    "stage_by_depend": "依赖序拼"
+  },
+  "fixture": "stageord"
+}
