@@ -29,7 +29,13 @@ def scan_sample(sample_id: str) -> dict:
     meta = get_sample(sample_id)
     path = BIN_DIR / meta["binary"]
     expected = load_expected(sample_id)
-    plaintext = expected.get("payload_text") or ""
+    # 多阶段样本在到达序/依赖序下正文不同，静态面只关心「任何一套明文都不得出现」
+    plaintexts = {
+        expected.get("payload_text") or "",
+        expected.get("payload_by_arrival") or "",
+        expected.get("payload_by_depend") or "",
+    }
+    plaintexts.discard("")
     keypoints = expected.get("keypoints") or []
 
     if not path.is_file():
@@ -41,7 +47,8 @@ def scan_sample(sample_id: str) -> dict:
 
     blob = path.read_bytes()
     strings = extract_strings(blob)
-    hit_plain = bool(plaintext) and plaintext in "\n".join(strings)
+    joined = "\n".join(strings)
+    hit_plain = any(p in joined for p in plaintexts)
     hit_keys = [k for k in keypoints if any(k in s for s in strings)]
 
     # 静态成功找到明文 = 样本/扫读配置有问题；合取要求「静态必须失败」

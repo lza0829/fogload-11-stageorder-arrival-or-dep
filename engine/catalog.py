@@ -25,6 +25,15 @@ SAMPLES: List[Dict[str, Any]] = [
         "blurb": "关键口令与标志串被拆成两段延迟合并，静态扫字符串会落空。",
         "obfuscation": "分段延迟合并",
     },
+    {
+        "id": "gamma",
+        "name": "三阶段样本",
+        "binary": "sample_gamma",
+        "blurb": "正文拆成三段，依赖序与到达序刻意错开；按不同拼序得到不同正文。",
+        "obfuscation": "分段延迟合并 + 拼序错位",
+        "multi_stage": True,
+        "single_stage": False,
+    },
 ]
 
 
@@ -49,6 +58,28 @@ def get_sample(sample_id: str) -> dict:
         if s["id"] == sample_id:
             return dict(s)
     raise KeyError(sample_id)
+
+
+ARM_ORDER_KEY = {
+    "stage_by_arrival": "arrival",
+    "stage_by_depend": "depend",
+}
+
+
+def arm_expected(sample_id: str, arm: str | None) -> tuple[str, list, dict]:
+    """取某裁决下的期望正文与关键点串。
+
+    多阶段样本为两套拼序各留一份期望；单阶段样本没有拼序之分，回落到同一份。
+    """
+    exp = load_expected(sample_id)
+    suffix = ARM_ORDER_KEY.get(arm or "")
+    payload = exp.get(f"payload_by_{suffix}") if suffix else None
+    if payload is None:
+        payload = exp.get("payload_text") or ""
+    kps = exp.get(f"keypoints_by_{suffix}") if suffix else None
+    if kps is None:
+        kps = list(exp.get("keypoints") or [])
+    return payload, list(kps), exp
 
 
 def list_samples_view() -> dict:

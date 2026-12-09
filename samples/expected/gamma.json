@@ -1,0 +1,13 @@
+{
+  "payload_text": "EARLY|MID|LATE|",
+  "payload_by_depend": "EARLY|MID|LATE|",
+  "payload_by_arrival": "EARLY|LATE|MID|",
+  "keypoints": ["early-mark", "mid-mark", "late-mark"],
+  "keypoints_by_depend": ["early-mark", "mid-mark", "late-mark"],
+  "keypoints_by_arrival": ["early-mark", "late-mark", "mid-mark"],
+  "stages": ["early", "late", "mid"],
+  "deps": {"early": [], "mid": ["early"], "late": ["mid"]},
+  "arrival_order": ["early", "late", "mid"],
+  "depend_order": ["early", "mid", "late"],
+  "multi_stage": true
+}
